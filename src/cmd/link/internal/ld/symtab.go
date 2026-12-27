@@ -620,7 +620,11 @@ func (ctxt *Link) symtab(pcln *pclntab) []sym.SymKind {
 	slice(pcln.pclntab, uint64(pcln.nfunc+1))
 
 	// findfunctab
-	moduledata.AddAddr(ctxt.Arch, pcln.findfunctab)
+	if pcln.findfunctab != 0 {
+		moduledata.AddAddr(ctxt.Arch, pcln.findfunctab)
+	} else {
+		moduledata.AddUint(ctxt.Arch, 0)
+	}
 	// minpc, maxpc
 	moduledata.AddAddr(ctxt.Arch, pcln.firstFunc)
 	moduledata.AddAddrPlus(ctxt.Arch, pcln.lastFunc, ldr.SymSize(pcln.lastFunc))

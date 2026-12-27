@@ -843,10 +843,10 @@ func writeDataSec(ctxt *ld.Link) {
 		data   []byte
 	}
 
-	// Omit blocks of zeroes and instead emit data segments with offsets skipping the zeroes.
-	// This reduces the size of the WebAssembly binary. We use 8 bytes as an estimate for the
-	// overhead of adding a new segment (same as wasm-opt's memory-packing optimization uses).
-	const segmentOverhead = 8
+	minZeroRun := int32(8) // Approximate cost of a new segment.
+	if buildcfg.GOOS == "js" {
+		minZeroRun = 128 // Short runs compress better than new segment addresses.
+	}
 
 	// Generate at most this many segments. A higher number of segments gets rejected by some WebAssembly runtimes.
 	const maxNumSegments = 100000
@@ -879,8 +879,7 @@ func writeDataSec(ctxt *ld.Link) {
 					for zeroEnd < dataLen && data[zeroEnd] == 0 {
 						zeroEnd++
 					}
-					// emit segment if omitting zeroes reduces the output size
-					if zeroEnd-segmentEnd >= segmentOverhead || zeroEnd == dataLen {
+					if zeroEnd-segmentEnd >= minZeroRun || zeroEnd == dataLen {
 						break
 					}
 					segmentEnd = zeroEnd

@@ -8,6 +8,10 @@ package runtime
 
 var SysReserveAlignedSbrk = sysReserveAlignedSbrk
 
+func WasmTextRange() (uintptr, uintptr) {
+	return firstmoduledata.minpc, firstmoduledata.maxpc
+}
+
 // GCAssistUpdatesLimiter must be called with GC disabled. On WebAssembly
 // there is no sysmon to update the limiter between setup and the assist.
 func GCAssistUpdatesLimiter() bool {

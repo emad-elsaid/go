@@ -14,7 +14,6 @@ runtime.wasmTestDeferReturn
 	Block
 	Block
 	Block
-	Block
 	Get	PC_B
 	BrTable
 	End
@@ -33,7 +32,10 @@ runtime.wasmTestDeferReturn
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.morestack_noctxt(SB)
-	BrIf	$3
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -50,7 +52,10 @@ runtime.wasmTestDeferReturn
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.wasmTestCallee(SB)
-	BrIf	$2
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$8
@@ -61,7 +66,10 @@ runtime.wasmTestDeferReturn
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.deferreturn(SB)
-	BrIf	$1
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -74,11 +82,8 @@ runtime.wasmTestDeferReturn
 	I32Const	$0
 	Return
 	UNDEF
-	End
-	I32Const	$1
 runtime.wasmTestLargeFrame
 	TEXT	runtime.wasmTestLargeFrame(SB), $1024-0
-	Block
 	Block
 	Block
 	Get	PC_B
@@ -101,7 +106,10 @@ runtime.wasmTestLargeFrame
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.morestack_noctxt(SB)
-	BrIf	$2
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$1024
@@ -118,7 +126,10 @@ runtime.wasmTestLargeFrame
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.wasmTestCallee(SB)
-	BrIf	$1
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$1024
@@ -131,11 +142,8 @@ runtime.wasmTestLargeFrame
 	I32Const	$0
 	Return
 	UNDEF
-	End
-	I32Const	$1
 runtime.wasmTestNeedCtxt
 	TEXT	runtime.wasmTestNeedCtxt(SB), NEEDCTXT, $16-0
-	Block
 	Block
 	Block
 	Get	PC_B
@@ -156,7 +164,10 @@ runtime.wasmTestNeedCtxt
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.morestack(SB)
-	BrIf	$2
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -173,7 +184,10 @@ runtime.wasmTestNeedCtxt
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.wasmTestCallee(SB)
-	BrIf	$1
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -186,11 +200,8 @@ runtime.wasmTestNeedCtxt
 	I32Const	$0
 	Return
 	UNDEF
-	End
-	I32Const	$1
 runtime.wasmTestNoSplit
 	TEXT	runtime.wasmTestNoSplit(SB), NOSPLIT, $16-0
-	Block
 	Block
 	Block
 	Get	PC_B
@@ -211,7 +222,10 @@ runtime.wasmTestNoSplit
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.wasmTestCallee(SB)
-	BrIf	$1
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -224,11 +238,8 @@ runtime.wasmTestNoSplit
 	I32Const	$0
 	Return
 	UNDEF
-	End
-	I32Const	$1
 runtime.wasmTestSmallFrame
 	TEXT	runtime.wasmTestSmallFrame(SB), $16-0
-	Block
 	Block
 	Block
 	Get	PC_B
@@ -249,7 +260,10 @@ runtime.wasmTestSmallFrame
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.morestack_noctxt(SB)
-	BrIf	$2
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -266,7 +280,10 @@ runtime.wasmTestSmallFrame
 	I64Store	$0
 	I32Const	$0
 	Call	runtime.wasmTestCallee(SB)
-	BrIf	$1
+	If
+	I32Const	$1
+	Return
+	End
 	End
 	Get	SP
 	I32Const	$16
@@ -279,5 +296,3 @@ runtime.wasmTestSmallFrame
 	I32Const	$0
 	Return
 	UNDEF
-	End
-	I32Const	$1

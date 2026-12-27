@@ -771,6 +771,12 @@ func preprocess(ctxt *obj.Link, s *obj.LSym, newprog obj.ProgAlloc) {
 				p = appendp(p, AIf)
 				p = appendp(p, obj.AUNDEF)
 				p = appendp(p, AEnd)
+			} else if buildcfg.GOOS == "js" && !buildcfg.GOWASM.StackSwitch {
+				// A fixed unwind sequence compresses better than a different branch depth at every call.
+				p = appendp(p, AIf)
+				p = appendp(p, AI32Const, constAddr(1))
+				p = appendp(p, AReturn)
+				p = appendp(p, AEnd)
 			} else {
 				// On unwind (callee returned 1), branch to the handler loop or unwindExit.
 				p = appendp(p, ABrIf)

@@ -926,28 +926,27 @@ func findfunc(pc uintptr) funcInfo {
 	if datap == nil {
 		return funcInfo{}
 	}
-	const nsub = uintptr(len(findfuncbucket{}.subbuckets))
 
-	pcOff, ok := datap.textOff(pc)
-	if !ok {
-		return funcInfo{}
-	}
-
-	x := uintptr(pcOff) + datap.text - datap.minpc // TODO: are datap.text and datap.minpc always equal?
+	var idx uint32
 	if GOARCH == "wasm" {
-		// On Wasm, pcOff is the function index, whereas the "PC",
-		// relative to datap.text, is function index << 16 + block index.
-		x = uintptr(pcOff)<<16 + datap.text - datap.minpc
-	}
-	b := x / abi.FuncTabBucketSize
-	i := x % abi.FuncTabBucketSize / (abi.FuncTabBucketSize / nsub)
+		// Each function has 1<<16 consecutive PCs, one per resume point.
+		idx = uint32((pc - datap.minpc) >> 16)
+	} else {
+		const nsub = uintptr(len(findfuncbucket{}.subbuckets))
+		pcOff, ok := datap.textOff(pc)
+		if !ok {
+			return funcInfo{}
+		}
 
-	ffb := (*findfuncbucket)(add(unsafe.Pointer(datap.findfunctab), b*unsafe.Sizeof(findfuncbucket{})))
-	idx := ffb.idx + uint32(ffb.subbuckets[i])
+		x := uintptr(pcOff) + datap.text - datap.minpc // TODO: are datap.text and datap.minpc always equal?
+		b := x / abi.FuncTabBucketSize
+		i := x % abi.FuncTabBucketSize / (abi.FuncTabBucketSize / nsub)
 
-	// Find the ftab entry.
-	for datap.ftab[idx+1].entryoff <= pcOff {
-		idx++
+		ffb := (*findfuncbucket)(add(unsafe.Pointer(datap.findfunctab), b*unsafe.Sizeof(findfuncbucket{})))
+		idx = ffb.idx + uint32(ffb.subbuckets[i])
+		for datap.ftab[idx+1].entryoff <= pcOff {
+			idx++
+		}
 	}
 
 	funcoff := datap.ftab[idx].funcoff

@@ -803,15 +803,21 @@ func writePCToFunc(ctxt *Link, sb *loader.SymbolBuilder, funcs []loader.Sym, sta
 	pcOff := func(s loader.Sym) uint32 {
 		return textOff(ctxt, s, textStart)
 	}
+	wasm := ctxt.IsWasm() && ctxt.Arch.PtrSize == 8
+	first := pcOff(funcs[0])
 	for i, s := range funcs {
-		sb.SetUint32(ctxt.Arch, int64(i*2*4), pcOff(s))
+		pc := pcOff(s)
+		if wasm && pc != first+uint32(i) {
+			ctxt.Errorf(s, "non-contiguous wasm function index %d, want %d", pc, first+uint32(i))
+		}
+		sb.SetUint32(ctxt.Arch, int64(i*2*4), pc)
 		sb.SetUint32(ctxt.Arch, int64((i*2+1)*4), startLocations[i])
 	}
 
 	// Final entry of table is just end pc offset.
 	lastFunc := funcs[len(funcs)-1]
 	lastPC := pcOff(lastFunc) + uint32(ldr.SymSize(lastFunc))
-	if ctxt.IsWasm() && ctxt.Arch.PtrSize == 8 {
+	if wasm {
 		lastPC = pcOff(lastFunc) + 1 // On GOARCH=wasm it is a function index (see above)
 	}
 	sb.SetUint32(ctxt.Arch, int64(len(funcs))*2*4, lastPC)
@@ -1016,6 +1022,9 @@ const (
 // findfunctab generates a lookup table to quickly find the containing
 // function for a pc. See src/runtime/symtab.go:findfunc for details.
 func (ctxt *Link) findfunctab(state *pclntab, container loader.Bitmap) {
+	if ctxt.IsWasm() && ctxt.Arch.PtrSize == 8 {
+		return // GOARCH=wasm indexes ftab directly.
+	}
 	ldr := ctxt.loader
 
 	// find min and max address
